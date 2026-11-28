@@ -24,4 +24,11 @@ local fresh = {}
 assert(L.claim(fresh, 3, "moon-observatory"))
 assert(L.claim(fresh, 3, "moon"))
 assert(not L.claim(fresh, 3, "moon-observatory"))
+-- Sunset parkour is independent of the island reward and other players.
+assert(L.claim(state, 1, "sunset-parkour"))
+assert(not L.claim(state, 1, "sunset-parkour"))
+assert(not L.claim(state, 1, "sunset"))
+assert(L.claim(state, 2, "sunset-parkour"))
+assert(not L.claim(state, 2, "sunset-parkour"))
+assert(L.claim({}, 1, "sunset-parkour"))
 print("DiscoveryLedger spec passed")
