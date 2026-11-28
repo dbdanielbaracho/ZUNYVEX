@@ -214,3 +214,6 @@ PR #25 integrado à main no merge 9b475801928f47d3fcde44a665205166ce02cfd2. Head
 
 ## v3.67 — cor da prévia de construção (28/11/2026; proposta em branch)
 Prévia local passa a usar a cor RGB da paleta selecionada, inclusive após copiar cor, com material SmoothPlastic translúcido para leitura visual consistente. Sem alteração de autorização ou física. Commit 53e3463087c1b99c0e68162c3c0032c1745aeab1; leitura remota idêntica. CI, merge e homologação visual pendentes; verificar quatro cores, cópia de cor e contraste. Sem publicação ou DataStore. Estimativa comercial histórica de 30% não auditada.
+
+## v3.68 — cor da prévia integrada (28/11/2026)
+PR #26 integrado à main, merge 50fe458e9b4633efb7c199d0b246e76681789ce3. Head validado 8bdad8470484691296b7baa872af20a946109dfa; CI 46145577089, job 140980775579: 23 etapas aprovadas, incluindo compilação Luau, 12 suítes CLI, build Rojo e upload. Artefato 15263278359 (16886 bytes), digest sha256:339226ef6ad43c2da438354d4d3e8e3c8b0fb482a002b92dfaa20090b2397d2e. Diff revisado: material SmoothPlastic e cor RGB da paleta na prévia local. Homologação visual, mobile e multiplayer pendente; testes CLI não comprovam comportamento no motor. Sem publicação ou ativação de DataStore. Próxima frente: ampliar minijogos e aventuras, com testes específicos e revisão da métrica comercial histórica de 30% não auditada.
