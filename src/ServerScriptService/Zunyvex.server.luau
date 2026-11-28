@@ -434,3 +434,21 @@ returnPrompt.Triggered:Connect(function(p)
     character:PivotTo(CFrame.new(-160,5,0))
     notice:FireClient(p,"De volta à Ilha da Lua!")
 end)
+
+
+-- Sunset stepping stones: optional short parkour route, independent discovery.
+for i=1,4 do
+    local step=part("SunsetParkourStep_"..i,Vector3.new(142+(i-1)*8, -0.5+i*2, -19),Vector3.new(6,2,6),Color3.fromRGB(255,155,95),true)
+    if i==1 then label(step,"Salto do Sol: suba!") end
+end
+local summit=part("SunsetParkourSummit",Vector3.new(174,9.5,-19),Vector3.new(8,2,8),Color3.fromRGB(255,190,95),true)
+local sunsetStar=part("SunsetParkourStar",summit.Position+Vector3.new(0,3.5,0),Vector3.new(3,3,3),Color3.fromRGB(255,235,110),false)
+sunsetStar.Shape=Enum.PartType.Ball
+sunsetStar.Material=Enum.Material.Neon
+label(sunsetStar,"Estrela do Sol")
+sunsetStar.Touched:Connect(function(hit)
+    local p=playerFromHit(hit,sunsetStar)
+    if not p or not state[p] then return end
+    if not DiscoveryLedger.claim(discovered,p.UserId,"sunset-parkour") then return end
+    reward(p,30,0,"Salto do Sol concluído! +30 estrelas")
+end)
