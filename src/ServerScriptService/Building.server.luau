@@ -19,6 +19,7 @@ local request = remote("BuildRequest")
 local result = remote("BuildResult")
 local share = remote("BuildShareRequest")
 local shareResult = remote("BuildShareResult")
+local shareNotice = remote("BuildShareNotice")
 local builds = folder(workspace, "ZunyvexBuilds")
 local BuildPalette = require(RS:WaitForChild("BuildPalette"))
 local colors = {}
@@ -38,6 +39,7 @@ share.OnServerEvent:Connect(function(player: Player, guestId: any, allowed: any)
     if not guest or guest == player then return end
     if ledger.setCollaborator(player.UserId, guestId, allowed) then
         shareResult:FireClient(player, guestId, allowed)
+        shareNotice:FireClient(guest, player.Name, allowed)
     end
 end)
 local function key(p: Vector3): string
