@@ -11,12 +11,34 @@ local request = remotes:WaitForChild("BuildRequest") :: RemoteEvent
 local result = remotes:WaitForChild("BuildResult") :: RemoteEvent
 local share = remotes:WaitForChild("BuildShareRequest") :: RemoteEvent
 local shareResult = remotes:WaitForChild("BuildShareResult") :: RemoteEvent
+local shareNotice = remotes:WaitForChild("BuildShareNotice") :: RemoteEvent
 local gui = Instance.new("ScreenGui")
 gui.Name = "ZUNYVEX_Build"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 -- Keep controls inside the Roblox safe area; only the reticle uses viewport space.
 gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+local accessNotice = Instance.new("TextLabel")
+accessNotice.Name = "CollaborationNotice"
+accessNotice.AnchorPoint = Vector2.new(0.5, 0)
+accessNotice.Position = UDim2.new(0.5, 0, 0.12, 0)
+accessNotice.Size = UDim2.new(0.8, 0, 0, 48)
+accessNotice.BackgroundColor3 = Color3.fromRGB(28,36,75)
+accessNotice.TextColor3 = Color3.new(1,1,1)
+accessNotice.TextWrapped = true
+accessNotice.TextSize = 16
+accessNotice.Visible = false
+accessNotice.Parent = gui
+local noticeGeneration = 0
+shareNotice.OnClientEvent:Connect(function(ownerName: string, allowed: boolean)
+    noticeGeneration += 1
+    local generation = noticeGeneration
+    accessNotice.Text = "@" .. ownerName .. (if allowed then " permitiu editar seus blocos." else " revogou sua permissão de edição.")
+    accessNotice.Visible = true
+    task.delay(5, function()
+        if generation == noticeGeneration then accessNotice.Visible = false end
+    end)
+end)
 local reticleGui = Instance.new("ScreenGui")
 reticleGui.Name = "ZUNYVEX_BuildReticle"
 reticleGui.ResetOnSpawn = false
