@@ -471,3 +471,25 @@ sunsetStar.Touched:Connect(function(hit)
     if not DiscoveryLedger.claim(discovered,p.UserId,"sunset-parkour") then return end
     reward(p,30,0,"Salto do Sol concluído! +30 estrelas")
 end)
+
+
+-- Optional return from the sunset summit, without granting rewards.
+local sunsetReturn = Instance.new("ProximityPrompt")
+sunsetReturn.ActionText = "Voltar à ilha"
+sunsetReturn.ObjectText = "Salto do Sol"
+sunsetReturn.MaxActivationDistance = 10
+sunsetReturn.RequiresLineOfSight = true
+sunsetReturn.HoldDuration = 0.5
+sunsetReturn.Parent = summit
+sunsetReturn.Triggered:Connect(function(p)
+    if not state[p] then return end
+    local character = p.Character
+    if not character then return end
+    local root = character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 then return end
+    if not ContactGuard.near((root.Position - summit.Position).Magnitude, 12) then return end
+    Sunset.reset(sunsetProgress,p.UserId)
+    character:PivotTo(CFrame.new(158,5,0))
+    notice:FireClient(p,"De volta à Ilha do Pôr do Sol!")
+end)
