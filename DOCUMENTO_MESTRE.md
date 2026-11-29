@@ -230,3 +230,7 @@ Commit 75d4610888a25d64c5d5646ab20aff4afc6f83c5: quatro checkpoints sequenciais,
 
 ## v3.72 — integração confirmada do Salto do Sol (29/11/2026)
 PR #28 integrado à main em 28/11 às 23:37 BRT, merge 53ce444f3f91dfe79cfbb8e57827092bbed1cfe5. CI 46192534377: 23 etapas aprovadas, incluindo compilação, 12 suítes CLI existentes e build Rojo. Artefatos: [{"id":15281624925,"name":"ZUNYVEX-private-build","digest":"sha256:8b878b972b93fe90ae8b65f22b7e87b19a10f220b83e4f2d916329b36ba80285"}]. Bloqueio de integração encerrado; testes específicos da sequência e homologação física ainda pendentes. Próxima frente: extrair lógica sequencial testável e cobrir ordem, repetição, reset e isolamento. Sem publicação ou DataStore. Estimativa comercial histórica 30%, não auditada.
+
+
+## v3.73 — cobertura específica do Salto do Sol (29/11/2026; proposta em branch)
+SunsetLedger extraído (5127a5d039c467c7676c44d8e4a4ce3c06c4f4e6), 32 assertions escritas (38cbe33b51a782ccdbbb3834c010d7e5f78cfe15), servidor integrado (02f2c2cae1b85483bd8fa20a41dac2f49eb6e176), gate CI (e83563a4bc76a0c8e03dfa26fae668242fe17d89). Causa da lacuna: lógica embutida nos callbacks do motor. Cobertura de ordem, repetição, entradas inválidas, troca de personagem, reset, isolamento e consumo de conclusão. Execução CI, merge e homologação física pendentes; não repetir extração, verificar resultado do novo gate e corrigir eventual falha. Sem publicação ou DataStore. Estimativa comercial histórica 30%, não auditada.

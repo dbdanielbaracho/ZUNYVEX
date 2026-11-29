@@ -437,10 +437,11 @@ end)
 
 
 -- Sunset stepping stones: sequential checkpoints, scoped to the current character.
-local sunsetProgress: {[Player]: {character: Model, count: number}} = {}
-Players.PlayerRemoving:Connect(function(p) sunsetProgress[p]=nil end)
+local Sunset = require(RS:WaitForChild("SunsetLedger"))
+local sunsetProgress = Sunset.new()
+Players.PlayerRemoving:Connect(function(p) Sunset.reset(sunsetProgress,p.UserId) end)
 local function resetSunsetOnRemoval(p: Player)
-    p.CharacterRemoving:Connect(function() sunsetProgress[p]=nil end)
+    p.CharacterRemoving:Connect(function() Sunset.reset(sunsetProgress,p.UserId) end)
 end
 Players.PlayerAdded:Connect(resetSunsetOnRemoval)
 for _, p in Players:GetPlayers() do resetSunsetOnRemoval(p) end
@@ -454,14 +455,7 @@ for i=1,4 do
         if not p or not state[p] then return end
         local character=p.Character
         if not character then return end
-        local progress=sunsetProgress[p]
-        if not progress or progress.character~=character then
-            if i~=1 then return end
-            progress={character=character,count=0}
-            sunsetProgress[p]=progress
-        end
-        if i~=progress.count+1 then return end
-        progress.count=i
+        if not Sunset.touch(sunsetProgress,p.UserId,character,i) then return end
         notice:FireClient(p,string.format("Salto do Sol: %d/4",i))
     end)
 end
@@ -473,9 +467,7 @@ label(sunsetStar,"Estrela do Sol")
 sunsetStar.Touched:Connect(function(hit)
     local p=playerFromHit(hit,sunsetStar)
     if not p or not state[p] then return end
-    local progress=sunsetProgress[p]
-    if not progress or progress.character~=p.Character or progress.count~=4 then return end
-    sunsetProgress[p]=nil
+    if not Sunset.finish(sunsetProgress,p.UserId,p.Character) then return end
     if not DiscoveryLedger.claim(discovered,p.UserId,"sunset-parkour") then return end
     reward(p,30,0,"Salto do Sol concluído! +30 estrelas")
 end)
