@@ -246,3 +246,7 @@ Criada MATRIZ_ESCOPO.md, commit f165e7069779b972de1894dae52e51880064478b, com de
 
 ## v3.76 — roteiro de homologação privada (29/11/2026)
 Criado HOMOLOGACAO_DOIS_CLIENTES.md (acfe160ea45f19c663efbaf7ecb5eba244b96b24), com 12 casos de aceite para construção, permissões, concorrência, aventuras, corrida, respawn e controles mobile/desktop. Todos NOT RUN; B02 permanece aberto por falta de evidência de motor. Alternativa preparada: servidor local Studio com dois clientes, sem publicação ou DataStore. B03 permanece parcial. Sem alteração Luau ou novo CI. Estimativa histórica 30%/70% mantida. Próxima frente: ampliar construção colaborativa e investigar execução autorizada do roteiro.
+
+
+## v3.77 — feedback ao colaborador (29/11/2026; proposta em branch)
+Servidor envia BuildShareNotice somente ao convidado após concessão/revogação autorizada (8a70acea9f9af6448dc993743ee85f5d43db6a8b); cliente mostra aviso temporário com nome do proprietário e token para impedir que avisos antigos ocultem os novos (cda548ef979219221cfc2f4ce439d0fe6b949562). Política de edição e pintura preservada. CI, merge e homologação visual pendentes; ampliar H02 para verificar aviso de ambos os jogadores e revogação. B02 aberto, B03 parcial; estimativa histórica 30%/70% mantida. Sem publicação ou DataStore.
