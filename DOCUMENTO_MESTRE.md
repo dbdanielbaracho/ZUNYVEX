@@ -238,3 +238,7 @@ SunsetLedger extraído (5127a5d039c467c7676c44d8e4a4ce3c06c4f4e6), 32 assertions
 
 ## v3.74 — SunsetLedger validado e integrado (29/11/2026)
 PR #29 integrado à main no merge 7c5e743d4cbdf8dbfec05da23e965fd54baa6e37; head validado f8c3738fbf9d2b3dc8255d7c473814c3c77dc7dd. CI 46238574544, job 141270015216: 24 etapas aprovadas, 13 suítes CLI incluindo SunsetLedger (32 assertions), compilação Luau, build Rojo e upload. Artefato 15301435689, digest sha256:f3ede57f2466644c15d07881301f9000d6422784eb5d818af824c48e967bdaed. Bloqueio de validação e integração encerrado; não repetir extração ou merge. Homologação física, visual, mobile e multiplayer no motor ainda pendente; CLI não substitui motor. Sem publicação ou DataStore. Próxima frente: matriz auditável de escopo e ampliação de construção colaborativa e aventuras. Estimativa comercial histórica 30% não auditada.
+
+
+## v3.75 — matriz inicial de escopo (29/11/2026)
+Criada MATRIZ_ESCOPO.md, commit f165e7069779b972de1894dae52e51880064478b, com dez áreas, critérios de aceite, protocolo de medição e registro de bloqueios B01–B03. Não é auditoria integral; estimativa histórica 30%/70% mantida. Sem alteração Luau, novo CI, publicação ou DataStore. Próxima frente: roteiro de homologação de dois clientes e ampliação de construção colaborativa.
