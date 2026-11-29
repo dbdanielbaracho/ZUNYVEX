@@ -242,3 +242,7 @@ PR #29 integrado à main no merge 7c5e743d4cbdf8dbfec05da23e965fd54baa6e37; head
 
 ## v3.75 — matriz inicial de escopo (29/11/2026)
 Criada MATRIZ_ESCOPO.md, commit f165e7069779b972de1894dae52e51880064478b, com dez áreas, critérios de aceite, protocolo de medição e registro de bloqueios B01–B03. Não é auditoria integral; estimativa histórica 30%/70% mantida. Sem alteração Luau, novo CI, publicação ou DataStore. Próxima frente: roteiro de homologação de dois clientes e ampliação de construção colaborativa.
+
+
+## v3.76 — roteiro de homologação privada (29/11/2026)
+Criado HOMOLOGACAO_DOIS_CLIENTES.md (acfe160ea45f19c663efbaf7ecb5eba244b96b24), com 12 casos de aceite para construção, permissões, concorrência, aventuras, corrida, respawn e controles mobile/desktop. Todos NOT RUN; B02 permanece aberto por falta de evidência de motor. Alternativa preparada: servidor local Studio com dois clientes, sem publicação ou DataStore. B03 permanece parcial. Sem alteração Luau ou novo CI. Estimativa histórica 30%/70% mantida. Próxima frente: ampliar construção colaborativa e investigar execução autorizada do roteiro.
