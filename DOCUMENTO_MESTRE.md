@@ -226,3 +226,7 @@ PR #27 integrado à main no merge 390f23ed68d5ce6480b8d15a8364d221f17d6e5c. Head
 
 ## v3.71 — checkpoints do Salto do Sol (28/11/2026; proposta em branch)
 Commit 75d4610888a25d64c5d5646ab20aff4afc6f83c5: quatro checkpoints sequenciais, progresso por jogador e personagem, aviso de avanço, limpeza na remoção do personagem/jogador e recompensa condicionada à conclusão. Revisão remota confirmou 29 adições e 2 remoções no servidor, branch sem atraso em relação à main. CI e build pendentes; homologar ordem, repetição, morte, isolamento multiplayer e geometria no motor. Sem publicação ou DataStore. Estimativa comercial histórica de 30% não auditada.
+
+
+## v3.72 — integração confirmada do Salto do Sol (29/11/2026)
+PR #28 integrado à main em 28/11 às 23:37 BRT, merge 53ce444f3f91dfe79cfbb8e57827092bbed1cfe5. CI 46192534377: 23 etapas aprovadas, incluindo compilação, 12 suítes CLI existentes e build Rojo. Artefatos: [{"id":15281624925,"name":"ZUNYVEX-private-build","digest":"sha256:8b878b972b93fe90ae8b65f22b7e87b19a10f220b83e4f2d916329b36ba80285"}]. Bloqueio de integração encerrado; testes específicos da sequência e homologação física ainda pendentes. Próxima frente: extrair lógica sequencial testável e cobrir ordem, repetição, reset e isolamento. Sem publicação ou DataStore. Estimativa comercial histórica 30%, não auditada.
