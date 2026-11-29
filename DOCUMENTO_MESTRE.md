@@ -250,3 +250,7 @@ Criado HOMOLOGACAO_DOIS_CLIENTES.md (acfe160ea45f19c663efbaf7ecb5eba244b96b24), 
 
 ## v3.77 — feedback ao colaborador (29/11/2026; proposta em branch)
 Servidor envia BuildShareNotice somente ao convidado após concessão/revogação autorizada (8a70acea9f9af6448dc993743ee85f5d43db6a8b); cliente mostra aviso temporário com nome do proprietário e token para impedir que avisos antigos ocultem os novos (cda548ef979219221cfc2f4ce439d0fe6b949562). Política de edição e pintura preservada. CI, merge e homologação visual pendentes; ampliar H02 para verificar aviso de ambos os jogadores e revogação. B02 aberto, B03 parcial; estimativa histórica 30%/70% mantida. Sem publicação ou DataStore.
+
+
+## v3.78 — feedback colaborativo integrado (29/11/2026)
+PR #30 integrado à main, merge 0ffdd6f588b6c4b59403ab2bcbc250fb63bf1071; head validado 9f5af8591da2b5b97e76b5592b714877fda888da. CI 46263722427, job 141348888941: 24 etapas aprovadas, compilação Luau, 13 suítes CLI existentes, build Rojo e upload. Não há teste automatizado específico da interface de aviso. H02 ampliado para destinatário, revogação, temporizadores e dispositivos; commit 8df24d35eb08ef8de276605c786ab871950778cd. Bloqueio de integração PR #30 resolvido; não repetir merge. B02 permanece aberto (motor não executado), B03 parcial. Estimativa histórica 30%/70% não auditada. Sem publicação ou DataStore. Próxima frente independente: novas aventuras/minijogos com testes CLI e auditoria de escopo.
