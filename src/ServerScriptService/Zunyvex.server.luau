@@ -436,10 +436,34 @@ returnPrompt.Triggered:Connect(function(p)
 end)
 
 
--- Sunset stepping stones: optional short parkour route, independent discovery.
+-- Sunset stepping stones: sequential checkpoints, scoped to the current character.
+local sunsetProgress: {[Player]: {character: Model, count: number}} = {}
+Players.PlayerRemoving:Connect(function(p) sunsetProgress[p]=nil end)
+local function resetSunsetOnRemoval(p: Player)
+    p.CharacterRemoving:Connect(function() sunsetProgress[p]=nil end)
+end
+Players.PlayerAdded:Connect(resetSunsetOnRemoval)
+for _, p in Players:GetPlayers() do resetSunsetOnRemoval(p) end
 for i=1,4 do
     local step=part("SunsetParkourStep_"..i,Vector3.new(142+(i-1)*8, -0.5+i*2, -19),Vector3.new(6,2,6),Color3.fromRGB(255,155,95),true)
-    if i==1 then label(step,"Salto do Sol: suba!") end
+    label(step, if i==1 then "Salto do Sol: 1/4" else tostring(i).."/4")
+    local gate=part("SunsetParkourCheckpoint_"..i,step.Position+Vector3.new(0,2.5,0),Vector3.new(5,3,5),Color3.fromRGB(255,220,110),false)
+    gate.Transparency=0.8
+    gate.Touched:Connect(function(hit)
+        local p=playerFromHit(hit,gate)
+        if not p or not state[p] then return end
+        local character=p.Character
+        if not character then return end
+        local progress=sunsetProgress[p]
+        if not progress or progress.character~=character then
+            if i~=1 then return end
+            progress={character=character,count=0}
+            sunsetProgress[p]=progress
+        end
+        if i~=progress.count+1 then return end
+        progress.count=i
+        notice:FireClient(p,string.format("Salto do Sol: %d/4",i))
+    end)
 end
 local summit=part("SunsetParkourSummit",Vector3.new(174,9.5,-19),Vector3.new(8,2,8),Color3.fromRGB(255,190,95),true)
 local sunsetStar=part("SunsetParkourStar",summit.Position+Vector3.new(0,3.5,0),Vector3.new(3,3,3),Color3.fromRGB(255,235,110),false)
@@ -449,6 +473,9 @@ label(sunsetStar,"Estrela do Sol")
 sunsetStar.Touched:Connect(function(hit)
     local p=playerFromHit(hit,sunsetStar)
     if not p or not state[p] then return end
+    local progress=sunsetProgress[p]
+    if not progress or progress.character~=p.Character or progress.count~=4 then return end
+    sunsetProgress[p]=nil
     if not DiscoveryLedger.claim(discovered,p.UserId,"sunset-parkour") then return end
     reward(p,30,0,"Salto do Sol concluído! +30 estrelas")
 end)
