@@ -280,3 +280,6 @@ PR #34 integrado à main: 7600cc4e2950d45ab65af99d9ba130f4a6e1bbb4; head validad
 
 ## v3.86 — feedback de colaboração (30/11/2026; proposta)
 Corrige espera indefinida quando convidado indisponível ou pedido descartado pelo limitador: servidor responde explicitamente para convidado ausente; cliente apresenta falha ou timeout de 3s e invalida temporizadores ao trocar seleção ou receber resposta. Permissões existentes preservadas. CI e teste de interface no motor pendentes; testar saída do convidado, troca de seleção e pedidos rápidos. B02 aberto, B03 parcial; 30%/70% histórico mantido. Sem publicação ou DataStore.
+
+## v3.87 — correlação de feedback (30/11/2026; proposta)
+PR #35: revisão confirmou que resposta antiga ao mesmo convidado podia invalidar o timeout de pedido novo. Servidor valida e devolve identificador inteiro do pedido (0e19d874f06142f891bb0e2e43a87e3489d98693); cliente envia geração antes do pedido e aceita apenas resposta da geração atual, convidado selecionado e estado aguardando (42ebf4e3d8a88e9ecbab7bcdbc77643de3624695). Limite de frequência preservado. CI anterior não valida estes commits; aguardar novo CI e testar respostas fora de ordem, timeout, troca de seleção e saída. B02 aberto (motor Roblox); B03 parcial (sem denominador auditado); 30%/70% histórico. Sem publicação ou DataStore.
