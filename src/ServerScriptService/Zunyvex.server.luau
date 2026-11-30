@@ -513,3 +513,64 @@ groveBeacon.Touched:Connect(function(hit)
     if not DiscoveryLedger.claim(discovered,p.UserId,"crystal-grove") then return end
     reward(p,25,0,"Bosque dos Cristais descoberto! +25 estrelas")
 end)
+
+
+-- Grove sprint: a second independent timed race, using the tested trail rules.
+local groveAttempts: {[Player]: Trail.State} = {}
+local groveBest: Ranking.State = {}
+local groveCooldown: {[Player]: number} = {}
+local function bindGrove(p: Player)
+    p.CharacterRemoving:Connect(function() groveAttempts[p]=nil end)
+end
+Players.PlayerAdded:Connect(bindGrove)
+for _, p in Players:GetPlayers() do bindGrove(p) end
+Players.PlayerRemoving:Connect(function(p)
+    groveAttempts[p]=nil; groveCooldown[p]=nil
+end)
+local groveStart=part("GroveSprintStart",Vector3.new(-17,1,143),Vector3.new(4,4,4),Color3.fromRGB(255,255,255),false)
+label(groveStart,"Corrida do Bosque: 30s")
+groveStart.Touched:Connect(function(hit)
+    local p=playerFromHit(hit,groveStart)
+    if not p or not state[p] then return end
+    local now=os.clock()
+    if groveCooldown[p] and now-groveCooldown[p]<2 then return end
+    local old=groveAttempts[p]
+    if old and old.active and now-old.started<=30 then return end
+    groveCooldown[p]=now
+    local attempt=Trail.start(now)
+    groveAttempts[p]=attempt
+    notice:FireClient(p,"Corrida do Bosque: siga os quatro portais!")
+    task.delay(30.1,function()
+        if groveAttempts[p]==attempt and attempt.active then
+            attempt.active=false
+            if state[p] then notice:FireClient(p,"Corrida do Bosque: tempo esgotado!") end
+        end
+    end)
+end)
+local groveGatePositions={Vector3.new(-17,2,177),Vector3.new(17,2,177),Vector3.new(17,2,143),Vector3.new(0,2,143)}
+for i,pos in groveGatePositions do
+    local gate=part("GroveSprintGate_"..i,pos,Vector3.new(4,5,4),colors[i],false)
+    gate.Material=Enum.Material.Neon; gate.Transparency=0.35
+    label(gate,"Bosque "..i.."/4")
+    gate.Touched:Connect(function(hit)
+        local p=playerFromHit(hit,gate)
+        if not p or not state[p] then return end
+        local attempt=groveAttempts[p]
+        if not attempt then return end
+        local now=os.clock()
+        local result=Trail.touch(attempt,i,now)
+        if result=="finished" then
+            local improved=Ranking.record(groveBest,p.UserId,now-attempt.started)
+            local message=string.format("Bosque: %.3fs%s",now-attempt.started,if improved then " — recorde pessoal!" else "")
+            if DiscoveryLedger.claim(discovered,p.UserId,"grove-sprint") then
+                reward(p,20,0,message.." +20 estrelas")
+            else
+                notice:FireClient(p,message)
+            end
+        elseif result=="advanced" then
+            notice:FireClient(p,string.format("Bosque: %d/4",i))
+        elseif result=="expired" then
+            notice:FireClient(p,"Corrida do Bosque: tempo esgotado!")
+        end
+    end)
+end
