@@ -30,18 +30,19 @@ local occupied: {[string]: Part} = {}
 local ledger = require(script.Parent:WaitForChild("BuildLedger")).new(Config.MaxPieces)
 local last: {[Player]: number} = {}
 local shareLast: {[Player]: number} = {}
-share.OnServerEvent:Connect(function(player: Player, guestId: any, allowed: any)
+share.OnServerEvent:Connect(function(player: Player, guestId: any, allowed: any, requestId: any)
     if typeof(guestId) ~= "number" or guestId ~= guestId or guestId % 1 ~= 0 or math.abs(guestId) > 9007199254740991 or typeof(allowed) ~= "boolean" then return end
+    if typeof(requestId) ~= "number" or requestId < 1 or requestId > 9007199254740991 or requestId % 1 ~= 0 then return end
     local now = os.clock()
     if shareLast[player] and now - shareLast[player] < 0.25 then return end
     shareLast[player] = now
     local guest = Players:GetPlayerByUserId(guestId)
     if not guest or guest == player then
-        shareResult:FireClient(player, guestId, allowed, false)
+        shareResult:FireClient(player, guestId, allowed, false, requestId)
         return
     end
     if ledger.setCollaborator(player.UserId, guestId, allowed) then
-        shareResult:FireClient(player, guestId, allowed, true)
+        shareResult:FireClient(player, guestId, allowed, true, requestId)
         shareNotice:FireClient(guest, player.Name, allowed)
     end
 end)
