@@ -493,3 +493,23 @@ sunsetReturn.Triggered:Connect(function(p)
     character:PivotTo(CFrame.new(158,5,0))
     notice:FireClient(p,"De volta à Ilha do Pôr do Sol!")
 end)
+
+
+-- Crystal Grove: optional exploration island connected to the main island.
+part("GroveBridge", Vector3.new(0,-3,123), Vector3.new(12,2,30), grass, true)
+part("CrystalGrove", Vector3.new(0,-3,160), Vector3.new(44,2,44), grass, true)
+for i=1,5 do
+    local angle=i*math.pi*2/5
+    local sculpture=part("GroveCrystal_"..i,Vector3.new(math.cos(angle)*15,2,160+math.sin(angle)*15),Vector3.new(3,8,3),Color3.fromRGB(100,220,190),true)
+    sculpture.Material=Enum.Material.Neon
+end
+local groveBeacon=part("GroveDiscovery",Vector3.new(0,2,160),Vector3.new(5,5,5),Color3.fromRGB(100,255,210),false)
+groveBeacon.Shape=Enum.PartType.Ball
+groveBeacon.Material=Enum.Material.Neon
+label(groveBeacon,"Bosque dos Cristais: descubra!")
+groveBeacon.Touched:Connect(function(hit)
+    local p=playerFromHit(hit,groveBeacon)
+    if not p or not state[p] then return end
+    if not DiscoveryLedger.claim(discovered,p.UserId,"crystal-grove") then return end
+    reward(p,25,0,"Bosque dos Cristais descoberto! +25 estrelas")
+end)
