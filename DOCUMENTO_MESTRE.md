@@ -283,3 +283,7 @@ Corrige espera indefinida quando convidado indisponível ou pedido descartado pe
 
 ## v3.87 — correlação de feedback (30/11/2026; proposta)
 PR #35: revisão confirmou que resposta antiga ao mesmo convidado podia invalidar o timeout de pedido novo. Servidor valida e devolve identificador inteiro do pedido (0e19d874f06142f891bb0e2e43a87e3489d98693); cliente envia geração antes do pedido e aceita apenas resposta da geração atual, convidado selecionado e estado aguardando (42ebf4e3d8a88e9ecbab7bcdbc77643de3624695). Limite de frequência preservado. CI anterior não valida estes commits; aguardar novo CI e testar respostas fora de ordem, timeout, troca de seleção e saída. B02 aberto (motor Roblox); B03 parcial (sem denominador auditado); 30%/70% histórico. Sem publicação ou DataStore.
+
+
+## v3.88 — feedback colaborativo integrado (30/11/2026)
+PR #35 integrado à main: 2f0a8d09b0f4d0846f200489ae5a53d84627d8ef. Head 45b5647f519f904d35a2765572ddb383e89e787c, CI 46508662726 concluído com sucesso, confirmado pela API. Revisão do diff confirma correlação por geração, timeout e invalidação ao sair/trocar convidado. Bloqueio de merge encerrado; não repetir. Cobertura específica de concorrência ainda não comprovada: extrair lógica testável e adicionar regressões de respostas atrasadas, timeout e troca de convidado. B02 aberto: motor Roblox e dois clientes não homologados; B03 parcial: denominador comercial não auditado. Estimativa histórica 30%/70% mantida. Sem publicação ou DataStore.
