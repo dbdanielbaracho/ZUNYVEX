@@ -18,3 +18,24 @@ Cada entrega deve ter identificador, critério de aceite, peso acordado no escop
 - B01: integração PR29 encerrada (merge 7c5e743; CI 46238574544). Não repetir.
 - B02: homologação motor pendente; CLI/Rojo não comprovam física, toque ou multiplayer. Próxima alternativa: preparar roteiro de aceitação de dois clientes e investigar execução autorizada no Studio.
 - B03: métrica comercial sem denominador completo; matriz inicial criada; próxima etapa detalhar entregas e critérios por área antes de recalcular.
+
+## Inventário de aceite v3.83 — 30/11/2026
+IDs estáveis, sem pesos arbitrários. Evidência CLI não substitui motor.
+| ID | Entrega | Aceite restante |
+|---|---|---|
+| C01 | Colocar/remover blocos | Dois clientes, colisão, limites e toque |
+| C02 | Pintura, conta-gotas, prévia | Correspondência de cor e alvo em desktop/mobile |
+| C03 | Colaboração | Concessão, revogação e aviso ao convidado |
+| E01 | Lua e Observatório | Percurso, retorno, morte e recompensa única |
+| E02 | Pôr do Sol | Checkpoints em ordem, retorno e isolamento |
+| E03 | Bosque dos Cristais | Ponte transitável, descoberta única de 25 estrelas em dois clientes |
+| J01 | Nuvens, Relíquias, Memória, Cores | Cada desafio concluído e reiniciado no motor |
+| K01 | Corrida e ranking | Concorrência, desempate e reconexão |
+| S01 | Portais cooperativos | Dois clientes e isolamento |
+| S02 | Compartilhar criações | Definir fluxo, permissões e aceite |
+| P01 | Persistência | Política, falhas e reconexão em ambiente autorizado |
+| A01 | Personalização | Definir catálogo e interface |
+| M01 | Monetização | Definir produtos e validar recibos sem gasto real |
+| Q01 | Homologação | Executar roteiro de dois clientes, desktop e toque |
+| L01 | Publicação | Aceite comercial e aprovação do titular |
+B03: matriz anterior não incluía Bosque nem IDs de entrega; inventário acima corrige essa lacuna, mas pesos e cobertura integral permanecem pendentes. B02: roteiro já existe, não repetir sua criação; falta execução no motor. PR32 e PR33 encerrados conforme Documento Mestre v3.82. Estimativa histórica 30/70 mantida.
