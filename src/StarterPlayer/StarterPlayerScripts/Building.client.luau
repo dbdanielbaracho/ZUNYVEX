@@ -127,10 +127,10 @@ selectGuest.Activated:Connect(chooseGuest)
 local function changeAccess(allowed: boolean)
     local id = guestId
     if id and Players:GetPlayerByUserId(id) then
-        share:FireServer(id, allowed)
-        feedback.Text = "Aguardando servidor"
         accessGeneration += 1
         local generation = accessGeneration
+        feedback.Text = "Aguardando servidor"
+        share:FireServer(id, allowed, generation)
         task.delay(3, function()
             if generation == accessGeneration and feedback.Text == "Aguardando servidor" then
                 feedback.Text = "Sem resposta; tente novamente"
@@ -140,8 +140,8 @@ local function changeAccess(allowed: boolean)
 end
 grant.Activated:Connect(function() changeAccess(true) end)
 revoke.Activated:Connect(function() changeAccess(false) end)
-shareResult.OnClientEvent:Connect(function(id: number, allowed: boolean, accepted: boolean?)
-    if id == guestId then
+shareResult.OnClientEvent:Connect(function(id: number, allowed: boolean, accepted: boolean, requestId: number)
+    if id == guestId and requestId == accessGeneration and feedback.Text == "Aguardando servidor" then
         accessGeneration += 1
         feedback.Text = if accepted == false then "Colaborador indisponível" elseif allowed then "Acesso permitido" else "Acesso revogado"
     end
