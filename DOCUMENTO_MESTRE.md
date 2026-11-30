@@ -270,3 +270,6 @@ PR #33 integrado: 71cff47802289898226602decbfd6c4d3cc3459b. Head ad873a2ee10dc42
 
 ## v3.83 — inventário de aceite detalhado (30/11/2026)
 Matriz ampliada com 15 IDs de entrega e critérios verificáveis, incluindo Bosque, construção e colaboração. Commit 35af90ce398725ce65a9e37f7321780f758747e0. B03 parcialmente avançado, sem pesos ou denominador integral; B02 aberto, roteiro existente não deve ser recriado. Sem alteração Luau, CI novo, publicação ou DataStore. Estimativa histórica 30%/70% mantida.
+
+## v3.84 — Corrida do Bosque (30/11/2026; proposta em branch)
+Novo minijogo repetível de quatro portais em ordem, limite de 30s, recorde pessoal independente da Trilha das Cores e 20 estrelas apenas na primeira conclusão por jogador/sessão. Código a99e7b5f4fc111b9a941c57cdbb6f674c62a7ab2; 13 assertions escritas em 9d54d0cbcfae91f0b3bec2f73941c285597680fc e d556774dde23e50981500d1d952c9d0365f81cc0. CI, merge e motor pendentes; testar percurso, isolamento, respawn e repetição. B02 aberto, B03 parcial. Ciclo de rodadas sem código interrompido por commit efetivo; não repetir implementação, verificar CI. Estimativa histórica 30%/70% mantida. Sem publicação ou DataStore.
