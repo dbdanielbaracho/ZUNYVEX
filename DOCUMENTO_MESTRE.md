@@ -267,3 +267,6 @@ Nova ilha opcional ligada por ponte, cinco esculturas e descoberta única de 25 
 
 ## v3.82 — Bosque dos Cristais integrado (30/11/2026)
 PR #33 integrado: 71cff47802289898226602decbfd6c4d3cc3459b. Head ad873a2ee10dc426848f2a75fb3f80b48b915457; CI 46367218583, job 141675595949: 24 etapas aprovadas, 13 suítes, 35 arquivos Luau compilados, build Rojo aprovado. Log explícito: Crystal Grove: 6 assertions passed. Revisão estática: ilha principal termina em z=108, ponte ocupa z=108–138, bosque ocupa z=138–182, sem lacuna geométrica nominal. Não comprova navegação real. Registro antiloop: pendência de CI/merge do PR #33 resolvida, não repetir; B02 homologação física/multiplayer permanece aberta, B03 auditoria comercial parcial. Estimativa histórica 30%/70% mantida. Próxima frente: expansão de minijogos e testes de construção; homologar percurso e descoberta em dois clientes. Sem publicação ou ativação DataStore nesta execução.
+
+## v3.83 — inventário de aceite detalhado (30/11/2026)
+Matriz ampliada com 15 IDs de entrega e critérios verificáveis, incluindo Bosque, construção e colaboração. Commit 35af90ce398725ce65a9e37f7321780f758747e0. B03 parcialmente avançado, sem pesos ou denominador integral; B02 aberto, roteiro existente não deve ser recriado. Sem alteração Luau, CI novo, publicação ou DataStore. Estimativa histórica 30%/70% mantida.
