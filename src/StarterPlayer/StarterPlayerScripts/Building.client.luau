@@ -106,7 +106,9 @@ local revoke = button("Revogar")
 local feedback = button("Sem seleção")
 feedback.Active = false
 local guestId: number? = nil
+local accessGeneration = 0
 local function chooseGuest()
+    accessGeneration += 1
     local guests = {}
     for _, guest in ipairs(Players:GetPlayers()) do
         if guest ~= player then table.insert(guests, guest) end
@@ -125,17 +127,28 @@ selectGuest.Activated:Connect(chooseGuest)
 local function changeAccess(allowed: boolean)
     local id = guestId
     if id and Players:GetPlayerByUserId(id) then
-        share:FireServer(id, allowed)
+        accessGeneration += 1
+        local generation = accessGeneration
         feedback.Text = "Aguardando servidor"
+        share:FireServer(id, allowed, generation)
+        task.delay(3, function()
+            if generation == accessGeneration and feedback.Text == "Aguardando servidor" then
+                feedback.Text = "Sem resposta; tente novamente"
+            end
+        end)
     end
 end
 grant.Activated:Connect(function() changeAccess(true) end)
 revoke.Activated:Connect(function() changeAccess(false) end)
-shareResult.OnClientEvent:Connect(function(id: number, allowed: boolean)
-    if id == guestId then feedback.Text = if allowed then "Acesso permitido" else "Acesso revogado" end
+shareResult.OnClientEvent:Connect(function(id: number, allowed: boolean, accepted: boolean, requestId: number)
+    if id == guestId and requestId == accessGeneration and feedback.Text == "Aguardando servidor" then
+        accessGeneration += 1
+        feedback.Text = if accepted == false then "Colaborador indisponível" elseif allowed then "Acesso permitido" else "Acesso revogado"
+    end
 end)
 Players.PlayerRemoving:Connect(function(guest)
     if guest.UserId == guestId then
+        accessGeneration += 1
         guestId = nil
         selectGuest.Text = "Escolher colaborador"
         feedback.Text = "Jogador saiu"
