@@ -36,9 +36,12 @@ share.OnServerEvent:Connect(function(player: Player, guestId: any, allowed: any)
     if shareLast[player] and now - shareLast[player] < 0.25 then return end
     shareLast[player] = now
     local guest = Players:GetPlayerByUserId(guestId)
-    if not guest or guest == player then return end
+    if not guest or guest == player then
+        shareResult:FireClient(player, guestId, allowed, false)
+        return
+    end
     if ledger.setCollaborator(player.UserId, guestId, allowed) then
-        shareResult:FireClient(player, guestId, allowed)
+        shareResult:FireClient(player, guestId, allowed, true)
         shareNotice:FireClient(guest, player.Name, allowed)
     end
 end)
