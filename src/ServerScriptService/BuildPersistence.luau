@@ -50,4 +50,34 @@ function Persistence.decode(payload: any): {{x: number, y: number, z: number, co
     if not Persistence.encode(entries) then return nil end
     return entries
 end
+-- Read only the server ledger's owner inventory. Fail closed on stale or invalid cells.
+function Persistence.captureOwned(ledger: any, owner: number, readCell: (string) -> any): {[string]: any}?
+    local entries = {}
+    for _, id in ipairs(ledger.ownedCells(owner)) do
+        if ledger.ownerOf(id) ~= owner then return nil end
+        local entry = readCell(id)
+        if typeof(entry) ~= "table" then return nil end
+        if not coordinate(entry.x) or not coordinate(entry.y) or not coordinate(entry.z) then return nil end
+        if string.format("%d:%d:%d", entry.x, entry.y, entry.z) ~= id then return nil end
+        table.insert(entries, entry)
+    end
+    if #entries == 0 then return nil end
+    return Persistence.encode(entries)
+end
+
+-- Translate a validated snapshot relative to its first block, without changing the source.
+function Persistence.translate(payload: any, x: number, y: number, z: number): {{x: number, y: number, z: number, color: string}}?
+    if not coordinate(x) or not coordinate(y) or not coordinate(z) then return nil end
+    local entries = Persistence.decode(payload)
+    if not entries or #entries == 0 then return nil end
+    local first = entries[1]
+    local dx, dy, dz = x - first.x, y - first.y, z - first.z
+    for _, entry in ipairs(entries) do
+        entry.x += dx
+        entry.y += dy
+        entry.z += dz
+    end
+    if not Persistence.encode(entries) then return nil end
+    return entries
+end
 return Persistence
