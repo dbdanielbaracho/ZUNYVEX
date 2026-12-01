@@ -78,6 +78,9 @@ jobs:
       - name: Execute sunset checkpoint tests
         run: |
           "$RUNNER_TEMP/luau-build/luau" tests/SunsetLedger.spec.luau
+      - name: Execute collaboration feedback regression tests
+        run: |
+          "$RUNNER_TEMP/luau-build/luau" tests/CollaborationFeedback.test.luau
       - name: Install Rojo
         run: cargo install rojo --version 7.4.4 --locked
       - name: Build private place artifact
