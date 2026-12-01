@@ -519,6 +519,27 @@ end)
 local groveAttempts: {[Player]: Trail.State} = {}
 local groveBest: Ranking.State = {}
 local groveCooldown: {[Player]: number} = {}
+local groveBoard=part("GroveSprintRanking",Vector3.new(-10,4,139),Vector3.new(10,8,1),Color3.fromRGB(35,65,60),true)
+local groveSurface=Instance.new("SurfaceGui")
+groveSurface.Face=Enum.NormalId.Front
+groveSurface.Parent=groveBoard
+local groveText=Instance.new("TextLabel")
+groveText.Size=UDim2.fromScale(1,1)
+groveText.TextScaled=true
+groveText.RichText=false
+groveText.BackgroundColor3=Color3.fromRGB(35,65,60)
+groveText.TextColor3=Color3.fromRGB(255,255,255)
+groveText.Parent=groveSurface
+local groveNames: {[number]: string} = {}
+local function refreshGroveRanking()
+    local lines={"Bosque • melhores tempos da sessão"}
+    for i,entry in Ranking.top(groveBest,5) do
+        table.insert(lines,string.format("%d. %s — %.3fs",i,groveNames[entry.userId] or tostring(entry.userId),entry.milliseconds/1000))
+    end
+    groveText.Text=table.concat(lines,"\n")
+end
+refreshGroveRanking()
+
 local function bindGrove(p: Player)
     p.CharacterRemoving:Connect(function() groveAttempts[p]=nil end)
 end
@@ -561,6 +582,7 @@ for i,pos in groveGatePositions do
         local result=Trail.touch(attempt,i,now)
         if result=="finished" then
             local improved=Ranking.record(groveBest,p.UserId,now-attempt.started)
+            if improved then groveNames[p.UserId]=p.Name; refreshGroveRanking() end
             local message=string.format("Bosque: %.3fs%s",now-attempt.started,if improved then " — recorde pessoal!" else "")
             if DiscoveryLedger.claim(discovered,p.UserId,"grove-sprint") then
                 reward(p,20,0,message.." +20 estrelas")
