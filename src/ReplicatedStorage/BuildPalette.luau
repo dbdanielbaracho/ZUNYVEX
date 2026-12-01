@@ -14,4 +14,7 @@ function Palette.match(r: number, g: number, b: number): number?
     end
     return nil
 end
+function Palette.cycle(index: number, direction: number): number
+    return (index - 1 + direction) % #entries + 1
+end
 return table.freeze(Palette)
