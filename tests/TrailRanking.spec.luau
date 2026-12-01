@@ -16,3 +16,17 @@ assert(R.record(s,2,8.1234))
 assert(R.top(s,3)[1].milliseconds==8123)
 assert(#R.top(s,0)==0)
 print("TrailRanking spec passed")
+
+
+-- Independent boards must not share records, even for the same user.
+local grove = {}
+assert(R.record(grove,1,7))
+assert(R.record(grove,2,7))
+assert(R.top(grove,5)[1].userId==1)
+assert(R.top(grove,5)[2].userId==2)
+assert(R.top(s,3)[1].milliseconds==8123)
+assert(not R.record(grove,1,8))
+assert(R.record(grove,2,6))
+assert(R.top(grove,5)[1].userId==2)
+assert(R.top(s,3)[1].milliseconds==8123)
+print("Independent Grove ranking: 9 assertions passed")
