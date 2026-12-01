@@ -574,3 +574,41 @@ for i,pos in groveGatePositions do
         end
     end)
 end
+
+
+-- Grove lookout: optional ascending route, separate from the sprint gates.
+do
+    for i=1,5 do
+        local step=part("GroveLookoutStep_"..i,Vector3.new(0,-0.5+i*2,151+(i-1)*7),Vector3.new(6,2,6),Color3.fromRGB(105,185,165),true)
+        if i==1 then label(step,"Mirante dos Cristais: suba!") end
+    end
+    local summit=part("GroveLookoutSummit",Vector3.new(0,11.5,186),Vector3.new(8,2,8),Color3.fromRGB(80,160,145),true)
+    local gem=part("GroveLookoutGem",summit.Position+Vector3.new(0,3.5,0),Vector3.new(3,3,3),Color3.fromRGB(255,230,120),false)
+    gem.Shape=Enum.PartType.Ball
+    gem.Material=Enum.Material.Neon
+    label(gem,"Mirante dos Cristais")
+    gem.Touched:Connect(function(hit)
+        local p=playerFromHit(hit,gem)
+        if not p or not state[p] then return end
+        if not DiscoveryLedger.claim(discovered,p.UserId,"grove-lookout") then return end
+        reward(p,30,0,"Mirante dos Cristais descoberto! +30 estrelas")
+    end)
+    local prompt=Instance.new("ProximityPrompt")
+    prompt.ActionText="Voltar ao bosque"
+    prompt.ObjectText="Mirante dos Cristais"
+    prompt.MaxActivationDistance=10
+    prompt.RequiresLineOfSight=true
+    prompt.HoldDuration=0.5
+    prompt.Parent=summit
+    prompt.Triggered:Connect(function(p)
+        if not state[p] then return end
+        local character=p.Character
+        if not character then return end
+        local root=character:FindFirstChild("HumanoidRootPart")
+        local humanoid=character:FindFirstChildOfClass("Humanoid")
+        if not root or not root:IsA("BasePart") or not humanoid then return end
+        if not ContactGuard.canReturn(humanoid.Health,(root.Position-summit.Position).Magnitude) then return end
+        character:PivotTo(CFrame.new(5,5,150))
+        notice:FireClient(p,"De volta ao Bosque dos Cristais!")
+    end)
+end
