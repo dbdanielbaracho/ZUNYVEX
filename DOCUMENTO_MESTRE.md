@@ -311,3 +311,7 @@ PR #38 integrado: a23498aa0bb0f784f163b3550a3fbdd7130d2776. Head 2100535a55cb45c
 
 ## v3.95 — Mirante dos Cristais (01/12/2026; proposta)
 Nova rota opcional de cinco plataformas ascendentes no Bosque, mirante e recompensa única de 30 estrelas por jogador/sessão; retorno explícito protegido por ContactGuard. Código 3baff9b6476491259d6ac9e385ce267a20a95460; sete assertions de independência e duplicidade escritas em e6381aafdbeee7e73ba3ebe4dd918c42b0e415f5 na suíte existente. CI e merge pendentes. Revisão geométrica nominal: degraus separados por 1 stud horizontal, subida de 2 studs; homologar colisões, saltos, retorno e dois jogadores. B02 motor aberto; B03 denominador comercial parcial; 30%/70% histórico mantido. PR38 encerrado, não repetir. Sem publicação ou DataStore.
+
+
+## v3.96 — Mirante integrado (01/12/2026)
+PR #39 integrado em c95df8c3717b040c6d8c92abda179dba0060a700; head validado 17c8777215fa0644b36f301061313bcac379c635. CI 46608391149, job 142506953466: 25 etapas aprovadas, 37 arquivos Luau compilados, Grove lookout rewards: 7 assertions passed; build Rojo e artefato privado 15465909268 (19221 bytes). Antiloop: validação e merge do PR39 encerrados; não repetir implementação. B02 permanece: colisões, saltos, retorno e dois jogadores requerem motor Roblox; B03 denominador comercial ainda não auditado, 30%/70% histórico. Próxima frente: expansão competitiva e matriz de escopo. Sem publicação ou alteração DataStore.
