@@ -268,7 +268,7 @@ end
 toggle.Activated:Connect(function() active = not active; refresh() end)
 local function cycleColor(direction: number)
     if not active then return end
-    index = (index - 1 + direction) % #colors + 1
+    index = BuildPalette.cycle(index, direction)
     palette.Text = "Cor: "..colors[index]
 end
 palette.Activated:Connect(function() cycleColor(1) end)
