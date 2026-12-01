@@ -47,3 +47,13 @@ assert(not L.claim(state,1,"crystal-grove"))
 assert(L.claim(state,2,"grove-sprint"))
 assert(L.claim({},1,"grove-sprint"))
 print("Grove sprint rewards: 5 assertions passed")
+
+-- Lookout rewards are independent of sprint and grove discovery.
+assert(L.claim(state,1,"grove-lookout"))
+assert(not L.claim(state,1,"grove-lookout"))
+assert(not L.claim(state,1,"crystal-grove"))
+assert(not L.claim(state,1,"grove-sprint"))
+assert(L.claim(state,2,"grove-lookout"))
+assert(not L.claim(state,2,"grove-lookout"))
+assert(L.claim({},1,"grove-lookout"))
+print("Grove lookout rewards: 7 assertions passed")
