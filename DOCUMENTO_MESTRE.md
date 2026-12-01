@@ -315,3 +315,7 @@ Nova rota opcional de cinco plataformas ascendentes no Bosque, mirante e recompe
 
 ## v3.96 — Mirante integrado (01/12/2026)
 PR #39 integrado em c95df8c3717b040c6d8c92abda179dba0060a700; head validado 17c8777215fa0644b36f301061313bcac379c635. CI 46608391149, job 142506953466: 25 etapas aprovadas, 37 arquivos Luau compilados, Grove lookout rewards: 7 assertions passed; build Rojo e artefato privado 15465909268 (19221 bytes). Antiloop: validação e merge do PR39 encerrados; não repetir implementação. B02 permanece: colisões, saltos, retorno e dois jogadores requerem motor Roblox; B03 denominador comercial ainda não auditado, 30%/70% histórico. Próxima frente: expansão competitiva e matriz de escopo. Sem publicação ou alteração DataStore.
+
+
+## v3.97 — ranking independente do Bosque (01/12/2026; proposta)
+Lacuna identificada: groveBest registrava tempos mas não tinha painel público. Painel top 5 de sessão, atualização somente após recorde, nomes de jogadores e desempate pelo módulo existente (1b8cadc6381bbe3787865b52ab6bdeed393b68e8). Nove assertions de isolamento entre rankings, empate e melhoria escritas na suíte existente (c4a70467e3edb2745d162ccc4174a9005b9a5d6c). CI, merge e legibilidade/colisão do painel no motor pendentes. PR39 encerrado; não repetir. B02 homologação motor aberta; B03 denominador comercial parcial; estimativa histórica 30%/70% mantida. Sem publicação ou DataStore.
