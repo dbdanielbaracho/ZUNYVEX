@@ -39,3 +39,14 @@ IDs estáveis, sem pesos arbitrários. Evidência CLI não substitui motor.
 | Q01 | Homologação | Executar roteiro de dois clientes, desktop e toque |
 | L01 | Publicação | Aceite comercial e aprovação do titular |
 B03: matriz anterior não incluía Bosque nem IDs de entrega; inventário acima corrige essa lacuna, mas pesos e cobertura integral permanecem pendentes. B02: roteiro já existe, não repetir sua criação; falta execução no motor. PR32 e PR33 encerrados conforme Documento Mestre v3.82. Estimativa histórica 30/70 mantida.
+
+## Inventário incremental v3.99 — 01/12/2026
+Complementa os IDs existentes, sem duplicar pesos. Evidências históricas: PR38/CI 46592436479; PR39/CI 46608391149; PR40/CI 46627719744.
+| ID | Entrega | Evidência técnica | Aceite restante |
+|---|---|---|---|
+| C02a | Paleta circular | 16 assertions, PR38 | R/F e toque em dois dispositivos |
+| E04 | Mirante dos Cristais | 7 assertions, PR39 | Cinco saltos, retorno e recompensa única em dois clientes |
+| K02 | Corrida do Bosque | 13 assertions, PR34 | Percurso, respawn, prazo e repetição |
+| K03 | Ranking independente do Bosque | 9 assertions, PR40 | Painel legível, atualização simultânea e isolamento |
+| S02a | Compartilhamento de criações (proposta de aceite, não implementado) | Permissões de remoção existentes não equivalem a compartilhar criação | Proprietário escolhe criação e destinatário; destinatário aceita ou recusa; cópia independente sem transferir propriedade; servidor valida limites e autorização; revogação impede novas cópias; testes de isolamento e entradas inválidas |
+B03: cinco critérios incrementais registrados; pesos e cobertura comercial integral ainda pendentes. B02: não repetir roteiro existente; acrescentar casos correspondentes quando houver ambiente de motor autorizado. Nenhuma alteração de publicação ou DataStore.
