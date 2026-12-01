@@ -304,3 +304,7 @@ PR #37 integrado à main no commit 7086bf08a4cdbc35258966ebd57676086e95f4b9. CI 
 
 ## v3.93 — regressão da navegação circular (01/12/2026; proposta)
 Causa da lacuna: aritmética de navegação embutida no cliente. Extraída para BuildPalette.cycle (706a7a95), cliente usa a função compartilhada (476d6491), 16 assertions adicionadas à suíte obrigatória existente (9f1c1e0b), cobrindo ambos os sentidos, limites e reversibilidade em quatro cores. CI, merge e interação R/F/toque no motor pendentes. Não repetir extração; validar o novo head. B02 aberto, B03 parcial; estimativa histórica 30%/70% mantida. Sem publicação ou DataStore.
+
+
+## v3.94 — regressão circular validada (01/12/2026)
+PR #38 integrado: a23498aa0bb0f784f163b3550a3fbdd7130d2776. Head 2100535a55cb45cdf10416e50e32d6daa1e1cd5c; CI 46592436479, job 142453309505: 25 etapas aprovadas, 37 arquivos Luau compilados, logs confirmam Palette navigation: 16 assertions passed, CollaborationFeedback: 14 assertions passed, Grove sprint 13 assertions, build Rojo e upload aprovados. Antiloop: lacuna de testes da lógica circular e merge encerrados; não repetir extração. Interação física R/F e toque ainda não homologada (B02); B03 denominador comercial não auditado, estimativa histórica 30%/70%. Próxima frente independente: expansão de conteúdo jogável e matriz de escopo. Sem publicação ou alteração DataStore.
