@@ -297,3 +297,7 @@ PR #36 integrado à main, merge b184ad15d048a4674da508e09d235f693ede19a9, head v
 
 ## v3.91 — navegação bidirecional da paleta (01/12/2026; proposta)
 Commit df16754b54dd888b3801d2c19ccc47ce1d3c4bb3, leitura remota idêntica. Modo Criar permite avançar e retroceder cores por botões e atalhos R/F, com retorno circular e sem alteração de autorização do servidor. CI, merge e homologação visual pendentes; verificar quatro cores, retorno circular, toque, atalhos e prévia. B02 aberto (motor), B03 parcial (denominador); não repetir regressões do PR36 encerrado. Estimativa histórica 30%/70% mantida. Sem publicação ou DataStore.
+
+
+## v3.92 — integração da paleta bidirecional (01/12/2026)
+PR #37 integrado à main no commit 7086bf08a4cdbc35258966ebd57676086e95f4b9. CI do head af5ba3fa6a1b82b3e689f615f2e204db4ba2c70e: run 46569472539, job 142376707743, 25 etapas concluídas com sucesso, incluindo compilação Luau, testes da paleta compartilhada, regressão colaborativa, build Rojo privado e upload do artefato. Não comprova interação R/F ou toque no motor Roblox. Antiloop: pendência de CI e merge do PR #37 encerrada; não repetir. Próxima frente: testes específicos da navegação circular e expansão de conteúdo jogável; B02 homologação Roblox e B03 auditoria comercial permanecem. Estimativa histórica 30% concluído/70% restante, sem nova medição auditada. Nenhuma publicação ou ativação DataStore realizada nesta execução.
