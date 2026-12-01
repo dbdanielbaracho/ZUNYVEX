@@ -94,6 +94,7 @@ local function button(name: string): TextButton
 end
 local toggle = button("Criar")
 local palette = button("Cor: Sky")
+local previousColor = button("Cor anterior")
 local place = button("Colocar")
 local remove = button("Remover")
 local recolor = button("Pintar bloco")
@@ -162,6 +163,7 @@ local function refresh()
     reticle.Visible = active
     toggle.Text = if active then "Fechar criação" else "Criar"
     palette.Visible = active
+    previousColor.Visible = active
     place.Visible = active
     remove.Visible = active
     recolor.Visible = active
@@ -264,7 +266,13 @@ local function submit(action: string)
     request:FireServer(action,position,colors[index])
 end
 toggle.Activated:Connect(function() active = not active; refresh() end)
-palette.Activated:Connect(function() index = index % #colors + 1; palette.Text = "Cor: "..colors[index] end)
+local function cycleColor(direction: number)
+    if not active then return end
+    index = (index - 1 + direction) % #colors + 1
+    palette.Text = "Cor: "..colors[index]
+end
+palette.Activated:Connect(function() cycleColor(1) end)
+previousColor.Activated:Connect(function() cycleColor(-1) end)
 place.Activated:Connect(function() submit("place") end)
 remove.Activated:Connect(function() submit("remove") end)
 recolor.Activated:Connect(function() submit("recolor") end)
@@ -273,6 +281,8 @@ UIS.InputBegan:Connect(function(input, processed)
     if processed or not active then return end
     if input.KeyCode == Enum.KeyCode.E then submit("place") end
     if input.KeyCode == Enum.KeyCode.Q then submit("remove") end
+    if input.KeyCode == Enum.KeyCode.R then cycleColor(1) end
+    if input.KeyCode == Enum.KeyCode.F then cycleColor(-1) end
 end)
 result.OnClientEvent:Connect(function(_action: string, count: number, max: number)
     status.Text = string.format("%d / %d",count,max)
