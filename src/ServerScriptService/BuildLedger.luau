@@ -2,6 +2,7 @@
 local Ledger = {}
 function Ledger.new(limit: number)
     local cells: {[string]: number} = {}
+    local quarantined: {[string]: any} = {}
     local counts: {[number]: number} = {}
     local grants: {[number]: {[number]: boolean}} = {}
     local state = {}
@@ -23,7 +24,7 @@ function Ledger.new(limit: number)
         return cells[id]
     end
     function state.canRecolor(actor: number, id: string): boolean
-        return cells[id] == actor
+        return cells[id] == actor and quarantined[id] == nil
     end
     function state.count(owner: number): number
         return counts[owner] or 0
@@ -41,7 +42,7 @@ function Ledger.new(limit: number)
     function state.ownedCells(owner: number): {string}
         local ids = {}
         for id, actual in pairs(cells) do
-            if actual == owner then table.insert(ids, id) end
+            if actual == owner and quarantined[id] == nil then table.insert(ids, id) end
         end
         table.sort(ids)
         return ids
@@ -63,9 +64,23 @@ function Ledger.new(limit: number)
         counts[owner] = state.count(owner) + n
         return true
     end
+    -- Recovery token is server-only and binds release to this exact reservation.
+    function state.quarantine(owner: number, id: string): any
+        if cells[id] ~= owner or quarantined[id] ~= nil then return nil end
+        local token = {}
+        quarantined[id] = token
+        return token
+    end
+    function state.releaseQuarantine(owner: number, id: string, token: any): boolean
+        if token == nil or cells[id] ~= owner or quarantined[id] ~= token then return false end
+        quarantined[id] = nil
+        cells[id] = nil
+        counts[owner] = state.count(owner) - 1
+        return true
+    end
     function state.remove(owner: number, id: string): boolean
         local actual = cells[id]
-        if actual == nil or not state.canEdit(actual, owner) then return false end
+        if actual == nil or quarantined[id] ~= nil or not state.canEdit(actual, owner) then return false end
         cells[id] = nil
         counts[actual] = state.count(actual) - 1
         return true
@@ -73,14 +88,15 @@ function Ledger.new(limit: number)
     function state.clear(owner: number): {string}
         local removed = {}
         for id, current in pairs(cells) do
-            if current == owner then
+            if current == owner and quarantined[id] == nil then
                 cells[id] = nil
                 table.insert(removed, id)
             end
         end
         grants[owner] = nil
         for _, group in pairs(grants) do group[owner] = nil end
-        counts[owner] = nil
+        counts[owner] = state.count(owner) - #removed
+        if counts[owner] == 0 then counts[owner] = nil end
         return removed
     end
     return state
