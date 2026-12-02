@@ -101,3 +101,57 @@ assert(not batch.placeBatch(2,{"e","f","g"}))
 assert(batch.ownerOf("e")==nil and batch.count(2)==2)
 assert(#batch.clear(2)==2 and batch.count(1)==2)
 print("Creation copy ledger preflight regressions passed")
+
+local Copy = require("../src/ServerScriptService/CreationCopy")
+local entries = {{x=1,y=2,z=3},{x=4,y=5,z=6}}
+local function fixture(mode)
+    local l = Ledger.new(4)
+    assert(l.place(1,"original"))
+    local published, discarded = {}, {}
+    local created = 0
+    local a = {
+        canPlace = function()
+            if mode == "preflight" then error("preflight") end
+            return mode ~= "collision"
+        end,
+        create = function(entry, owner)
+            created += 1
+            if mode == "create" and created == 2 then error("create") end
+            assert(owner == 2)
+            return {x=entry.x}
+        end,
+        publish = function(piece, id)
+            published[id] = piece
+            if mode == "publish" or mode == "discard" then
+                if id == "4:5:6" then error("publish") end
+            end
+        end,
+        discard = function(piece, id)
+            discarded[id] = true
+            if mode == "discard" and id == "4:5:6" then error("discard") end
+            published[id] = nil
+        end,
+    }
+    return l,a,published,discarded
+end
+local l,a,p = fixture("success")
+assert(Copy.execute(l,2,entries,a))
+assert(l.count(2)==2 and l.ownerOf("original")==1)
+assert(p["1:2:3"] and p["4:5:6"])
+for _, mode in ipairs({"preflight","collision","create","publish"}) do
+    local ledger, adapter, physical = fixture(mode)
+    assert(not Copy.execute(ledger,2,entries,adapter))
+    assert(ledger.count(2)==0 and ledger.ownerOf("original")==1)
+    assert(next(physical)==nil)
+end
+local ledger, adapter, physical, discarded = fixture("discard")
+local ok, failures = Copy.execute(ledger,2,entries,adapter)
+assert(not ok and failures and #failures==1 and failures[1]=="discard:4:5:6")
+assert(discarded["1:2:3"] and discarded["4:5:6"])
+assert(physical["1:2:3"]==nil and ledger.ownerOf("original")==1)
+-- Known limitation: failed physical cleanup still needs reconciliation before integration.
+local emptyLedger, emptyAdapter = fixture("success")
+assert(not Copy.execute(emptyLedger,2,{},emptyAdapter))
+assert(not Copy.execute(emptyLedger,2,{entries[1],entries[1]},emptyAdapter))
+assert(emptyLedger.count(2)==0)
+print("Creation copy transaction regressions passed")
