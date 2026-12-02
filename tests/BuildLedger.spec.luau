@@ -173,3 +173,29 @@ assert(not Copy.execute(emptyLedger,2,{},emptyAdapter))
 assert(not Copy.execute(emptyLedger,2,{entries[1],entries[1]},emptyAdapter))
 assert(emptyLedger.count(2)==0)
 print("Creation copy transaction regressions passed")
+
+local RecoveryQueue = require("../src/ServerScriptService/CopyRecoveryQueue")
+local q = RecoveryQueue.new(2, 3, 2)
+local attempts = 0
+local function flaky()
+    attempts += 1
+    if attempts == 1 then error("temporary") end
+    return attempts == 3, {}
+end
+assert(q.enqueue(flaky, 0))
+assert(q.enqueue(function() return true, {} end, 0))
+assert(not q.enqueue(flaky, 0))
+assert(q.step(1, 2)==0)
+assert(q.step(2, 1)==1 and attempts==1 and q.count()==2)
+assert(q.step(2, 1)==1 and q.count()==1)
+assert(q.step(3, 2)==0)
+assert(q.step(4, 2)==1 and attempts==2)
+assert(q.step(7, 2)==0)
+assert(q.step(8, 2)==1 and attempts==3 and q.count()==0)
+local exhaustedQueue = RecoveryQueue.new(1, 1, 1)
+local callback = function() return false, {"discard"} end
+assert(exhaustedQueue.enqueue(callback, 0))
+local processed, exhausted = exhaustedQueue.step(1, 1)
+assert(processed==1 and #exhausted==1 and exhausted[1].recover==callback)
+assert(exhaustedQueue.count()==0)
+print("Copy recovery queue regressions passed")
