@@ -1,7 +1,7 @@
 --!strict
 -- Server-only admission controller. Reserve capacity BEFORE starting a copy.
 -- Callbacks must not yield. Exhaustion never releases physical quarantine.
-local Queue = require(script.Parent.CopyRecoveryQueue)
+local Queue = if script then require(script.Parent.CopyRecoveryQueue) else require("./CopyRecoveryQueue")
 local Retention = {}
 type Recovery = () -> (boolean, {string})
 type Ticket = {state: string, recover: Recovery?}
