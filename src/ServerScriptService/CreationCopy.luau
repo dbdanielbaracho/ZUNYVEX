@@ -1,7 +1,7 @@
 --!strict
 -- Server-only transaction. Adapter callbacks must not yield.
 local Copy = {}
-function Copy.execute(ledger: any, owner: number, entries: {any}, adapter: any): (boolean, {string}?)
+function Copy.execute(ledger: any, owner: number, entries: {any}, adapter: any): (boolean, {string}?, (() -> (boolean, {string}))?)
     local ids = {}
     local preflightOk, allowed = pcall(function()
     for _, entry in ipairs(entries) do
@@ -25,25 +25,36 @@ function Copy.execute(ledger: any, owner: number, entries: {any}, adapter: any):
         end
     end)
     if not ok then
-        local failures = {}
-        local retained = {}
-        for i = #staged, 1, -1 do
-            local cleaned, result = pcall(adapter.discard, staged[i], ids[i])
-            if not cleaned or result == false then
-                retained[ids[i]] = true
-                table.insert(failures, "discard:" .. ids[i])
-            end
+        local pending: {any} = {}
+        for i, id in ipairs(ids) do
+            local token = assert(ledger.quarantine(owner, id), "missing rollback reservation")
+            pending[i] = {id = id, token = token, piece = staged[i]}
         end
-        for _, id in ipairs(ids) do
-            -- Keep the cell reserved if physical cleanup failed; never allow overlap.
-            if not retained[id] then
-                local released, result = pcall(ledger.remove, owner, id)
-                if not released or result == false then
-                    table.insert(failures, "release:" .. id)
+        local function reconcile(): (boolean, {string})
+            local failures = {}
+            for i = #pending, 1, -1 do
+                local item = pending[i]
+                if item.piece ~= nil then
+                    local cleaned, result = pcall(adapter.discard, item.piece, item.id)
+                    if cleaned and result ~= false then
+                        item.piece = nil
+                    else
+                        table.insert(failures, "discard:" .. item.id)
+                    end
+                end
+                if item.piece == nil then
+                    local released, result = pcall(ledger.releaseQuarantine, owner, item.id, item.token)
+                    if released and result == true then
+                        table.remove(pending, i)
+                    else
+                        table.insert(failures, "release:" .. item.id)
+                    end
                 end
             end
+            return #pending == 0, failures
         end
-        return false, failures
+        local done, failures = reconcile()
+        return false, failures, if done then nil else reconcile
     end
     return true
 end
