@@ -149,7 +149,11 @@ local ok, failures = Copy.execute(ledger,2,entries,adapter)
 assert(not ok and failures and #failures==1 and failures[1]=="discard:4:5:6")
 assert(discarded["1:2:3"] and discarded["4:5:6"])
 assert(physical["1:2:3"]==nil and ledger.ownerOf("original")==1)
--- Known limitation: failed physical cleanup still needs reconciliation before integration.
+-- Failed physical cleanup must retain the reservation until reconciliation.
+assert(physical["4:5:6"] ~= nil and ledger.ownerOf("4:5:6")==2)
+assert(ledger.ownerOf("1:2:3")==nil and ledger.count(2)==1)
+assert(not ledger.place(3,"4:5:6"))
+-- Reconciliation remains a server integration requirement.
 local emptyLedger, emptyAdapter = fixture("success")
 assert(not Copy.execute(emptyLedger,2,{},emptyAdapter))
 assert(not Copy.execute(emptyLedger,2,{entries[1],entries[1]},emptyAdapter))
