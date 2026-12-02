@@ -1,5 +1,5 @@
--- Run with the Roblox module injected by the test harness.
-return function(Retention)
+local Retention = require("../src/ServerScriptService/CopyRecoveryRetention")
+local function run()
     local c = Retention.new(1, 1, 1)
     local id = assert(c.reserve())
     assert(c.reserve() == nil)
@@ -21,3 +21,6 @@ return function(Retention)
     assert(nextId ~= id and not c.complete(id))
     assert(c.complete(nextId) and c.count() == 0)
 end
+
+run()
+print("Copy recovery retention regressions passed")
