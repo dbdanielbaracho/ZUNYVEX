@@ -1,6 +1,7 @@
 local Retention = require("../src/ServerScriptService/CopyRecoveryRetention")
+local Queue = require("../src/ServerScriptService/CopyRecoveryQueue")
 local function run()
-    local c = Retention.new(1, 1, 1)
+    local c = Retention.new(1, 1, 1, Queue)
     local id = assert(c.reserve())
     assert(c.reserve() == nil)
     local calls = 0
