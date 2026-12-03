@@ -1,12 +1,14 @@
 --!strict
 -- Server-only admission controller. Reserve capacity BEFORE starting a copy.
 -- Callbacks must not yield. Exhaustion never releases physical quarantine.
-local Queue = if script then require(script.Parent.CopyRecoveryQueue) else require("./CopyRecoveryQueue.luau")
+local Queue = if script then require(script.Parent.CopyRecoveryQueue) else nil
 local Retention = {}
 type Recovery = () -> (boolean, {string})
 type Ticket = {state: string, recover: Recovery?}
-function Retention.new(capacity: number, attempts: number, delay: number)
-    local queue = Queue.new(capacity, attempts, delay)
+function Retention.new(capacity: number, attempts: number, delay: number, queueModule: any?)
+    local factory = queueModule or Queue
+    assert(factory, "CopyRecoveryQueue dependency required")
+    local queue = factory.new(capacity, attempts, delay)
     local tickets: {[number]: Ticket} = {}
     local serial = 0
     local count = 0
