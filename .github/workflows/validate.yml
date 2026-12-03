@@ -84,6 +84,9 @@ jobs:
       - name: Execute copy recovery retention tests
         run: |
           "$RUNNER_TEMP/luau-build/luau" tests/CopyRecoveryRetention.spec.luau
+      - name: Execute physical creation adapter regressions
+        run: |
+          "$RUNNER_TEMP/luau-build/luau" tests/CreationPhysicalAdapterCLI.luau
       - name: Install Rojo
         run: cargo install rojo --version 7.4.4 --locked
       - name: Build private place artifact
