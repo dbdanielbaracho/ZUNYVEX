@@ -99,6 +99,30 @@ task.spawn(function()
         recovery.step(os.clock(), 8)
     end
 end)
+-- Reserve recovery capacity before quarantining a live cell.
+local function removeCell(actor: number, id: string): boolean
+    local owner = ledger.ownerOf(id)
+    local part = occupied[id]
+    if not owner or not part or not ledger.canEdit(owner, actor) then return false end
+    local ticket = recovery.reserve()
+    if not ticket then return false end
+    local token = ledger.quarantine(owner, id)
+    if not token then recovery.complete(ticket); return false end
+    local destroyed = false
+    local function reconcile(): (boolean, {string})
+        if not destroyed then
+            local ok = pcall(function() part:Destroy() end)
+            if not ok then return false, {"destroy:" .. id} end
+            destroyed = true
+        end
+        if occupied[id] == part then occupied[id] = nil end
+        if not ledger.releaseQuarantine(owner, id, token) then return false, {"release:" .. id} end
+        return true, {}
+    end
+    local done = reconcile()
+    if done then recovery.complete(ticket) else recovery.retain(ticket, reconcile, os.clock()) end
+    return done
+end
 request.OnServerEvent:Connect(function(player: Player, action: any, position: any, color: any)
     local now = os.clock()
     if last[player] and now - last[player] < Config.MinInterval then return end
@@ -119,24 +143,22 @@ request.OnServerEvent:Connect(function(player: Player, action: any, position: an
         existing.Color = colors[color]
     elseif action == "remove" then
         local ownerId = ledger.ownerOf(id)
-        if not existing or not ledger.remove(player.UserId, id) then return end
+        if not existing or not removeCell(player.UserId, id) then return end
         if ownerId and ownerId ~= player.UserId then
             local owner = Players:GetPlayerByUserId(ownerId)
             if owner then result:FireClient(owner, action, ledger.count(ownerId), Config.MaxPieces) end
         end
-        occupied[id] = nil
-        existing:Destroy()
     else
         if not placeEntries(player.UserId, {entry}) then return end
     end
     result:FireClient(player, action, ledger.count(player.UserId), Config.MaxPieces)
 end)
 Players.PlayerRemoving:Connect(function(player)
-    for _, id in ipairs(ledger.clear(player.UserId)) do
-        local part = occupied[id]
-        occupied[id] = nil
-        if part then part:Destroy() end
+    for _, id in ipairs(ledger.ownedCells(player.UserId)) do
+        removeCell(player.UserId, id)
     end
+    -- Revoke grants without releasing any surviving physical reservations.
+    ledger.revokeGrants(player.UserId)
     last[player] = nil
     shareLast[player] = nil
 end)
