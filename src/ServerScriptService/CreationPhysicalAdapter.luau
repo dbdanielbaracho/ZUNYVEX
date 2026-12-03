@@ -2,7 +2,9 @@
 -- Adapter for CreationCopy; callbacks must not yield. No client input.
 local Adapter = {}
 function Adapter.new(ops: any): any
-    local staged: {[any]: boolean} = {}
+    -- Weak keys avoid retaining successfully published pieces after removal.
+    local staged: {[any]: boolean} = setmetatable({}, {__mode = "k"})
+    local destroyed: {[any]: boolean} = setmetatable({}, {__mode = "k"})
     return {
         canPlace = function(entry: any, id: string): boolean
             return ops.lookup(id) == nil and ops.isClear(entry) == true
@@ -22,12 +24,16 @@ function Adapter.new(ops: any): any
         discard = function(piece: any, id: string): boolean
             if not staged[piece] then return false end
             -- Destroy first; retain index and reservation on failure.
-            if ops.destroy(piece) ~= true then return false end
+            if not destroyed[piece] then
+                if ops.destroy(piece) ~= true then return false end
+                destroyed[piece] = true
+            end
             if ops.lookup(id) == piece then
                 ops.unindex(id, piece)
             end
             if ops.lookup(id) == piece then return false end
             staged[piece] = nil
+            destroyed[piece] = nil
             return true
         end,
     }
