@@ -49,6 +49,56 @@ end)
 local function key(p: Vector3): string
     return string.format("%d:%d:%d", p.X, p.Y, p.Z)
 end
+-- Shared physical transaction path for ordinary placement and future authorized copies.
+local Copy = require(script.Parent:WaitForChild("CreationCopy"))
+local Retention = require(script.Parent:WaitForChild("CopyRecoveryRetention"))
+local recovery = Retention.new(64, 5, 1)
+local adapter = require(script.Parent:WaitForChild("CreationPhysicalAdapter")).new({
+    lookup = function(id: string) return occupied[id] end,
+    isClear = function(entry: any)
+        local overlap = OverlapParams.new()
+        overlap.RespectCanCollide = true
+        return #workspace:GetPartBoundsInBox(CFrame.new(entry.x, entry.y, entry.z), Vector3.one*(Config.Grid-0.1), overlap) == 0
+    end,
+    allocate = function(entry: any, owner: number)
+        local part = Instance.new("Part")
+        part.Name = "CreativeBlock"; part.Anchored = true
+        part.Size = Vector3.one*Config.Grid
+        part.Position = Vector3.new(entry.x, entry.y, entry.z)
+        part.Color = colors[entry.color]
+        part:SetAttribute("OwnerUserId", owner)
+        return part
+    end,
+    attach = function(part: Part, id: string)
+        part.Parent = builds
+        occupied[id] = part
+    end,
+    destroy = function(part: Part)
+        part:Destroy()
+        return true
+    end,
+    unindex = function(id: string, part: Part)
+        if occupied[id] == part then occupied[id] = nil end
+    end,
+})
+local function placeEntries(owner: number, entries: {any}): boolean
+    if not Codec.encode(entries) then return false end
+    local ticket = recovery.reserve()
+    if not ticket then return false end
+    local ok, _, reconcile = Copy.execute(ledger, owner, entries, adapter)
+    if reconcile then
+        assert(recovery.retain(ticket, reconcile, os.clock()))
+    else
+        assert(recovery.complete(ticket))
+    end
+    return ok
+end
+task.spawn(function()
+    while true do
+        task.wait(1)
+        recovery.step(os.clock(), 8)
+    end
+end)
 request.OnServerEvent:Connect(function(player: Player, action: any, position: any, color: any)
     local now = os.clock()
     if last[player] and now - last[player] < Config.MinInterval then return end
@@ -77,16 +127,7 @@ request.OnServerEvent:Connect(function(player: Player, action: any, position: an
         occupied[id] = nil
         existing:Destroy()
     else
-        if existing or not ledger.canPlace(player.UserId, id) then return end
-        local overlap = OverlapParams.new()
-        overlap.RespectCanCollide = true
-        if #workspace:GetPartBoundsInBox(CFrame.new(position), Vector3.one*(Config.Grid-0.1), overlap) > 0 then return end
-        local part = Instance.new("Part")
-        part.Name = "CreativeBlock"; part.Anchored = true
-        part.Size = Vector3.one*Config.Grid; part.Position = position
-        part.Color = colors[color]; part:SetAttribute("OwnerUserId",player.UserId)
-        if not ledger.place(player.UserId, id) then part:Destroy(); return end
-        part.Parent = builds; occupied[id] = part
+        if not placeEntries(player.UserId, {entry}) then return end
     end
     result:FireClient(player, action, ledger.count(player.UserId), Config.MaxPieces)
 end)
