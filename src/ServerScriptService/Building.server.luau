@@ -156,6 +156,7 @@ end)
 -- Retain departed owners until all non-quarantined cells have been admitted.
 -- Retry only when recovery capacity is available; never release a live reservation.
 local departed: {[number]: boolean} = {}
+local lastDepartedOwner = -math.huge
 local function drainDeparted(owner: number, budget: number)
     local ids = ledger.ownedCells(owner)
     for i = 1, math.min(budget, #ids) do
@@ -169,8 +170,18 @@ task.spawn(function()
         task.wait(1)
         if recovery.count() < 64 then
             local budget = 8
-            for owner in pairs(departed) do
+            local owners = {}
+            for owner in pairs(departed) do table.insert(owners, owner) end
+            table.sort(owners)
+            -- Start after the last attempted owner, wrapping around.
+            local start = 1
+            for i, owner in ipairs(owners) do
+                if owner > lastDepartedOwner then start = i; break end
+            end
+            for offset = 0, #owners - 1 do
                 if budget <= 0 or recovery.count() >= 64 then break end
+                local owner = owners[(start + offset - 1) % #owners + 1]
+                lastDepartedOwner = owner
                 drainDeparted(owner, 1)
                 budget -= 1
             end
