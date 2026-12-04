@@ -153,10 +153,37 @@ request.OnServerEvent:Connect(function(player: Player, action: any, position: an
     end
     result:FireClient(player, action, ledger.count(player.UserId), Config.MaxPieces)
 end)
-Players.PlayerRemoving:Connect(function(player)
-    for _, id in ipairs(ledger.ownedCells(player.UserId)) do
-        removeCell(player.UserId, id)
+-- Retain departed owners until all non-quarantined cells have been admitted.
+-- Retry only when recovery capacity is available; never release a live reservation.
+local departed: {[number]: boolean} = {}
+local function drainDeparted(owner: number, budget: number)
+    local ids = ledger.ownedCells(owner)
+    for i = 1, math.min(budget, #ids) do
+        if recovery.count() >= 64 then break end
+        removeCell(owner, ids[i])
     end
+    if #ledger.ownedCells(owner) == 0 then departed[owner] = nil end
+end
+task.spawn(function()
+    while true do
+        task.wait(1)
+        if recovery.count() < 64 then
+            local budget = 8
+            for owner in pairs(departed) do
+                if budget <= 0 or recovery.count() >= 64 then break end
+                drainDeparted(owner, 1)
+                budget -= 1
+            end
+        end
+    end
+end)
+Players.PlayerAdded:Connect(function(player)
+    -- Rejoining cancels pending session cleanup, not already quarantined recovery.
+    departed[player.UserId] = nil
+end)
+Players.PlayerRemoving:Connect(function(player)
+    departed[player.UserId] = true
+    drainDeparted(player.UserId, 8)
     -- Revoke grants without releasing any surviving physical reservations.
     ledger.revokeGrants(player.UserId)
     last[player] = nil
