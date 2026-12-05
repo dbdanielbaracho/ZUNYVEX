@@ -53,6 +53,17 @@ end
 local Copy = require(script.Parent:WaitForChild("CreationCopy"))
 local Retention = require(script.Parent:WaitForChild("CopyRecoveryRetention"))
 local recovery = Retention.new(64, 5, 1)
+local observed: {[number]: () -> boolean} = {}
+-- A held removal is retried only when its exact part changes ancestry.
+local function watchRemoval(ticket: number, part: Part)
+    local previous = part.Parent
+    observed[ticket] = function()
+        local current = part.Parent
+        if current == previous then return false end
+        previous = current
+        return true
+    end
+end
 local adapter = require(script.Parent:WaitForChild("CreationPhysicalAdapter")).new({
     lookup = function(id: string) return occupied[id] end,
     isClear = function(entry: any)
@@ -96,7 +107,13 @@ end
 task.spawn(function()
     while true do
         task.wait(1)
-        recovery.step(os.clock(), 8)
+        local now = os.clock()
+        recovery.step(now, 8)
+        for ticket, changed in pairs(observed) do
+            local state = recovery.state(ticket)
+            if state == nil then observed[ticket] = nil
+            elseif state == "held" and changed() then recovery.retry(ticket, now) end
+        end
     end
 end)
 -- Reserve recovery capacity before quarantining a live cell.
@@ -120,7 +137,12 @@ local function removeCell(actor: number, id: string): boolean
         return true, {}
     end
     local done = reconcile()
-    if done then recovery.complete(ticket) else recovery.retain(ticket, reconcile, os.clock()) end
+    if done then
+        recovery.complete(ticket)
+    else
+        watchRemoval(ticket, part)
+        assert(recovery.retain(ticket, reconcile, os.clock()))
+    end
     return done
 end
 request.OnServerEvent:Connect(function(player: Player, action: any, position: any, color: any)
