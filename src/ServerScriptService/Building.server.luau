@@ -64,10 +64,19 @@ local function watchRemoval(ticket: number, part: Part)
         return true
     end
 end
+local physicalSnapshots: {[Part]: any} = setmetatable({}, {__mode = "k"})
 local adapter = require(script.Parent:WaitForChild("CreationPhysicalAdapter")).new({
     physicalState = function(piece: Part, id: string)
         -- Compare exact parent and index identity, not unrelated workspace activity.
-        return tostring(piece.Parent == builds) .. ":" .. tostring(piece.Parent == nil) .. ":" .. tostring(occupied[id] == piece)
+        -- Preserve exact parent identity, including moves between non-build folders.
+        local parent = piece.Parent
+        local indexed = occupied[id] == piece
+        local snapshot = physicalSnapshots[piece]
+        if not snapshot or snapshot.parent ~= parent or snapshot.indexed ~= indexed then
+            snapshot = {parent = parent, indexed = indexed}
+            physicalSnapshots[piece] = snapshot
+        end
+        return snapshot
     end,
     lookup = function(id: string) return occupied[id] end,
     isClear = function(entry: any)
