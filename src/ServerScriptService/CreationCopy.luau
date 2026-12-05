@@ -36,9 +36,13 @@ function Copy.execute(ledger: any, owner: number, entries: {any}, adapter: any):
             local dirty = false
             for _, item in ipairs(pending) do
                 if item.piece ~= nil and adapter.physicalState then
-                    local current = adapter.physicalState(item.piece, item.id)
-                    if previous[item] ~= nil and previous[item] ~= current then dirty = true end
-                    previous[item] = current
+                    local observed, current = pcall(adapter.physicalState, item.piece, item.id)
+                    -- Failed or absent observations are not physical evidence.
+                    -- Preserve the last successful baseline across transient errors.
+                    if observed and current ~= nil then
+                        if previous[item] ~= nil and previous[item] ~= current then dirty = true end
+                        previous[item] = current
+                    end
                 end
             end
             return dirty
