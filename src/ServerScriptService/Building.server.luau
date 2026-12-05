@@ -65,6 +65,10 @@ local function watchRemoval(ticket: number, part: Part)
     end
 end
 local adapter = require(script.Parent:WaitForChild("CreationPhysicalAdapter")).new({
+    physicalState = function(piece: Part, id: string)
+        -- Compare exact parent and index identity, not unrelated workspace activity.
+        return tostring(piece.Parent == builds) .. ":" .. tostring(piece.Parent == nil) .. ":" .. tostring(occupied[id] == piece)
+    end,
     lookup = function(id: string) return occupied[id] end,
     isClear = function(entry: any)
         local overlap = OverlapParams.new()
@@ -96,8 +100,9 @@ local function placeEntries(owner: number, entries: {any}): boolean
     if not Codec.encode(entries) then return false end
     local ticket = recovery.reserve()
     if not ticket then return false end
-    local ok, _, reconcile = Copy.execute(ledger, owner, entries, adapter)
+    local ok, _, reconcile, changed = Copy.execute(ledger, owner, entries, adapter)
     if reconcile then
+        if changed then observed[ticket] = changed end
         assert(recovery.retain(ticket, reconcile, os.clock()))
     else
         assert(recovery.complete(ticket))
