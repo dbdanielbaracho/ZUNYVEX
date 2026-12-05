@@ -117,7 +117,11 @@ task.spawn(function()
         for ticket, changed in pairs(observed) do
             local state = recovery.state(ticket)
             if state == nil then observed[ticket] = nil
-            elseif state == "held" and changed() then recovery.retry(ticket, now) end
+            elseif state == "held" then
+                -- A faulty observer must not terminate the recovery worker or release a reservation.
+                local ok, dirty = pcall(changed)
+                if ok and dirty then recovery.retry(ticket, now) end
+            end
         end
     end
 end)
