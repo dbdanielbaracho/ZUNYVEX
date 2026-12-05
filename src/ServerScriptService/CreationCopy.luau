@@ -1,7 +1,7 @@
 --!strict
 -- Server-only transaction. Adapter callbacks must not yield.
 local Copy = {}
-function Copy.execute(ledger: any, owner: number, entries: {any}, adapter: any): (boolean, {string}?, (() -> (boolean, {string}))?)
+function Copy.execute(ledger: any, owner: number, entries: {any}, adapter: any): (boolean, {string}?, (() -> (boolean, {string}))?, (() -> boolean)?)
     local ids = {}
     local preflightOk, allowed = pcall(function()
     for _, entry in ipairs(entries) do
@@ -30,6 +30,19 @@ function Copy.execute(ledger: any, owner: number, entries: {any}, adapter: any):
             local token = assert(ledger.quarantine(owner, id), "missing rollback reservation")
             pending[i] = {id = id, token = token, piece = staged[i]}
         end
+        -- Snapshot only unresolved pieces; unrelated world changes cannot wake a held ticket.
+        local previous: {[any]: any} = {}
+        local function changed(): boolean
+            local dirty = false
+            for _, item in ipairs(pending) do
+                if item.piece ~= nil and adapter.physicalState then
+                    local current = adapter.physicalState(item.piece, item.id)
+                    if previous[item] ~= nil and previous[item] ~= current then dirty = true end
+                    previous[item] = current
+                end
+            end
+            return dirty
+        end
         local function reconcile(): (boolean, {string})
             local failures = {}
             for i = #pending, 1, -1 do
@@ -54,7 +67,8 @@ function Copy.execute(ledger: any, owner: number, entries: {any}, adapter: any):
             return #pending == 0, failures
         end
         local done, failures = reconcile()
-        return false, failures, if done then nil else reconcile
+        changed()
+        return false, failures, if done then nil else reconcile, if done then nil else changed
     end
     return true
 end
