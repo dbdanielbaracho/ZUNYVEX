@@ -6,6 +6,9 @@ function Adapter.new(ops: any): any
     local staged: {[any]: boolean} = setmetatable({}, {__mode = "k"})
     local destroyed: {[any]: boolean} = setmetatable({}, {__mode = "k"})
     return {
+        physicalState = function(piece: any, id: string): any
+            return if ops.physicalState then ops.physicalState(piece, id) else nil
+        end,
         canPlace = function(entry: any, id: string): boolean
             return ops.lookup(id) == nil and ops.isClear(entry) == true
         end,
