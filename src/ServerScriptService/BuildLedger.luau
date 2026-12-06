@@ -85,6 +85,10 @@ function Ledger.new(limit: number)
         counts[actual] = state.count(actual) - 1
         return true
     end
+    function state.revokeGrants(owner: number)
+        grants[owner] = nil
+        for _, group in pairs(grants) do group[owner] = nil end
+    end
     function state.clear(owner: number): {string}
         local removed = {}
         for id, current in pairs(cells) do
@@ -93,8 +97,7 @@ function Ledger.new(limit: number)
                 table.insert(removed, id)
             end
         end
-        grants[owner] = nil
-        for _, group in pairs(grants) do group[owner] = nil end
+        state.revokeGrants(owner)
         counts[owner] = state.count(owner) - #removed
         if counts[owner] == 0 then counts[owner] = nil end
         return removed
